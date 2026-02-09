@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bliss Diary — 幸福日记</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 首次使用：用户名 + 小怪兽颜色 -->
+  <div id="onboarding" class="screen">
+    <div class="onboarding-card">
+      <div class="monster-preview" id="monsterPreview"></div>
+      <label class="input-label">你的名字</label>
+      <input type="text" id="userName" class="input-name" placeholder="输入你的昵称" maxlength="20" />
+      <label class="input-label">选择小怪兽的颜色</label>
+      <div class="color-picker" id="colorPicker"></div>
+      <button type="button" class="btn-primary" id="btnStart">开始记录</button>
+    </div>
+  </div>
+
+  <!-- 主界面：左侧毛茸茸小怪兽 + 右侧标题与内容 -->
+  <div id="main" class="screen hidden">
+    <main class="main">
+      <aside class="monster-side">
+        <div class="monster-wrap" id="monsterWrap">
+          <div class="monster" id="mainMonster"></div>
+        </div>
+        <p class="monster-caption">Your Emotional Support Buddy 🧸💖</p>
+        <div class="voice-section">
+          <p class="voice-hint">🎤 开始录音</p>
+          <button type="button" class="btn-voice" id="btnVoice" title="语音输入">
+            <span class="btn-voice-icon">🎤</span>
+          </button>
+          <p class="recording-status" id="recordingStatus"></p>
+          <button type="button" class="link-btn secondary" id="btnTextInput">✏️ 改用文字输入</button>
+        </div>
+      </aside>
+
+      <section class="content">
+        <header class="header">
+          <h1 class="header-title">Bliss Diary</h1>
+          <div class="header-actions">
+            <button type="button" class="btn-header-nav" id="btnHistory" title="历史日记">📅 历史日记</button>
+            <button type="button" class="btn-header-nav" id="btnWeekRecap" title="周复盘">周复盘</button>
+            <button type="button" class="btn-header-nav" id="btnMonthRecap" title="月复盘">月复盘</button>
+            <button type="button" class="btn-icon" id="btnSettings" title="设置">⚙️</button>
+          </div>
+        </header>
+        <!-- 今日复盘卡片 -->
+        <div class="recap-card" id="todayRecapCard">
+          <div class="recap-box" id="recapBox">
+            <div class="recap-placeholder" id="recapPlaceholder">
+              <p>今天还没有记录哦～</p>
+              <p>在左侧点击 🎤 开始录音或改用文字输入，说说你今天发生了什么吧（不超过 5 分钟）</p>
+            </div>
+            <div class="recap-content hidden" id="recapContent"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 历史 / 周复盘 / 月复盘 弹层 -->
+  <div id="panelOverlay" class="overlay hidden"></div>
+  <div id="panel" class="panel hidden">
+    <div class="panel-header">
+      <h2 id="panelTitle">历史日记</h2>
+      <button type="button" class="btn-close" id="btnClosePanel">×</button>
+    </div>
+    <div class="panel-filters" id="panelFilters">
+      <input type="text" id="filterKeyword" class="filter-input" placeholder="关键词筛选" />
+      <select id="filterEmotion" class="filter-select">
+        <option value="">全部情绪</option>
+        <option value="疲劳">疲劳</option>
+        <option value="焦虑">焦虑</option>
+        <option value="快乐">快乐</option>
+        <option value="失落">失落</option>
+        <option value="平静">平静</option>
+      </select>
+      <input type="date" id="filterDateFrom" class="filter-date" title="开始日期" />
+      <input type="date" id="filterDateTo" class="filter-date" title="结束日期" />
+    </div>
+    <div class="panel-body" id="panelBody"></div>
+  </div>
+
+  <!-- 日记详情 / 编辑 弹层 -->
+  <div id="detailOverlay" class="overlay hidden"></div>
+  <div id="detailModal" class="detail-modal hidden">
+    <div class="detail-header">
+      <h2 id="detailTitle">日记详情</h2>
+      <div class="detail-actions">
+        <button type="button" class="btn-icon" id="btnEditEntry" title="编辑">✏️</button>
+        <button type="button" class="btn-icon danger" id="btnDeleteEntry" title="删除">🗑️</button>
+        <button type="button" class="btn-close" id="btnCloseDetail">×</button>
+      </div>
+    </div>
+    <div class="detail-body" id="detailBody"></div>
+    <div class="detail-edit hidden" id="detailEdit">
+      <textarea id="editEvents" placeholder="今日关键事件（每行一条）"></textarea>
+      <textarea id="editEmotion" placeholder="情绪能量站"></textarea>
+      <textarea id="editHighlights" placeholder="今日高光"></textarea>
+      <textarea id="editGratitude" placeholder="感恩三件事（每行一条）"></textarea>
+      <textarea id="editLearning" placeholder="认知升级"></textarea>
+      <textarea id="editTomorrow" placeholder="明日 1% 改进"></textarea>
+      <button type="button" class="btn-primary" id="btnSaveEdit">保存</button>
+    </div>
+  </div>
+
+  <!-- 确认删除 -->
+  <div id="confirmOverlay" class="overlay hidden"></div>
+  <div id="confirmModal" class="confirm-modal hidden">
+    <p>确定要删除这条日记吗？此操作无法撤销。</p>
+    <div class="confirm-actions">
+      <button type="button" class="btn-secondary" id="btnConfirmCancel">取消</button>
+      <button type="button" class="btn-danger" id="btnConfirmDelete">删除</button>
+    </div>
+  </div>
+
+  <!-- 文字输入弹层（语音不可用时的备选） -->
+  <div id="textInputOverlay" class="overlay hidden"></div>
+  <div id="textInputModal" class="detail-modal text-input-modal hidden">
+    <div class="detail-header">
+      <h2>✏️ 写下今日经历</h2>
+      <button type="button" class="btn-close" id="btnCloseTextInput">×</button>
+    </div>
+    <div class="text-input-body">
+      <p class="text-input-hint">语音识别不可用或未识别到内容时，可以直接在这里写下你今天发生的事、感受或想法（会同样生成复盘与情绪站）。</p>
+      <textarea id="textInputContent" placeholder="例如：今天工作比较顺利，下午和同事一起解决了两个需求。晚上有点累但坚持运动了 20 分钟…" rows="6"></textarea>
+      <button type="button" class="btn-primary" id="btnSubmitTextInput">生成今日复盘</button>
+    </div>
+  </div>
+
+  <!-- 设置弹层（可改用户名/颜色） -->
+  <div id="settingsOverlay" class="overlay hidden"></div>
+  <div id="settingsModal" class="settings-modal hidden">
+    <div class="settings-header">
+      <h2>设置</h2>
+      <button type="button" class="btn-close" id="btnCloseSettings">×</button>
+    </div>
+    <label class="input-label">昵称</label>
+    <input type="text" id="settingsUserName" class="input-name" maxlength="20" />
+    <label class="input-label">小怪兽颜色</label>
+    <div class="color-picker" id="settingsColorPicker"></div>
+    <label class="input-label">API 地址（可选，不填则默认 DeepSeek）</label>
+    <input type="text" id="settingsApiBaseUrl" class="input-name" placeholder="https://api.deepseek.com" autocomplete="off" />
+    <label class="input-label">API Key（可选，用于 AI 复盘）</label>
+    <input type="password" id="settingsApiKey" class="input-name" placeholder="sk-..." autocomplete="off" />
+    <p class="input-hint">填好 API 地址与 Key 后，<strong>务必点击下方「保存」</strong>，再录入经历并生成复盘即可使用 AI。不填则使用默认 DeepSeek 地址。</p>
+    <button type="button" class="btn-primary" id="btnSaveSettings">保存</button>
+  </div>
+
+  <script src="ai-processor.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
